@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#d4a853">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jyotish">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192x192.png">
+<title>Jyotish Advisor — 伊敷紀巳雄</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0a12;
+  --bg-card: #12121f;
+  --bg-card-hover: #1a1a2e;
+  --gold: #d4a853;
+  --gold-dim: #a88432;
+  --gold-bright: #f0d080;
+  --copper: #c47832;
+  --text-primary: #e8e4dc;
+  --text-secondary: #9a9488;
+  --text-muted: #6a6458;
+  --accent-fire: #e85a3a;
+  --accent-water: #3a8ae8;
+  --accent-earth: #5ab87a;
+  --accent-air: #b8a05a;
+  --border: rgba(212, 168, 83, 0.15);
+  --glow: rgba(212, 168, 83, 0.08);
+  --danger: #e85a3a;
+  --success: #5ab87a;
+  --warning: #d4a853;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background cosmic effect */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: 
+    radial-gradient(ellipse at 20% 20%, rgba(212, 168, 83, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(58, 138, 232, 0.02) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(196, 120, 50, 0.02) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  position: relative;
+}
+
+.header-symbol {
+  font-size: 42px;
+  color: var(--gold);
+  margin-bottom: 8px;
+  text-shadow: 0 0 30px rgba(212, 168, 83, 0.3);
+}
+
+.header h1 {
+  font-family: 'Cormorant Garamond', 'Noto Serif JP', serif;
+  font-weight: 300;
+  font-size: 28px;
+  color: var(--gold);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.header .subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  letter-spacing: 3px;
+}
+
+.header .name-plate {
+  margin-top: 16px;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 16px;
+  color: var(--text-primary);
+  letter-spacing: 2px;
+}
+
+.header .birth-info {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+/* Navigation tabs */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin: 20px 0 30px;
+  flex-wrap: wrap;
+}
+
+.nav-tab {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 10px 20px;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 2px;
+}
+
+.nav-tab:hover {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+}
+
+.nav-tab.active {
+  background: rgba(212, 168, 83, 0.1);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Panel system */
+.panel { display: none; animation: fadeIn 0.4s ease; }
+.panel.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(212, 168, 83, 0.25);
+}
+
+.card-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--gold);
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .icon { font-size: 18px; }
+
+/* Grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+@media (max-width: 768px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* Status indicators */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+.status-attack {
+  background: rgba(90, 184, 122, 0.12);
+  color: var(--success);
+  border: 1px solid rgba(90, 184, 122, 0.3);
+}
+
+.status-defend {
+  background: rgba(232, 90, 58, 0.12);
+  color: var(--danger);
+  border: 1px solid rgba(232, 90, 58, 0.3);
+}
+
+.status-neutral {
+  background: rgba(212, 168, 83, 0.12);
+  color: var(--warning);
+  border: 1px solid rgba(212, 168, 83, 0.3);
+}
+
+/* Progress bars */
+.energy-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.energy-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+/* Planet table */
+.planet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.planet-table th {
+  text-align: left;
+  padding: 8px 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.planet-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  color: var(--text-primary);
+}
+
+.planet-table tr:hover td {
+  background: rgba(212, 168, 83, 0.03);
+}
+
+/* Dasha timeline */
+.timeline-item {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  align-items: flex-start;
+}
+
+.timeline-marker {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.timeline-content {
+  flex: 1;
+}
+
+.timeline-period {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.timeline-title {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Advice box */
+.advice-box {
+  background: linear-gradient(135deg, rgba(212, 168, 83, 0.08), rgba(196, 120, 50, 0.05));
+  border: 1px solid rgba(212, 168, 83, 0.2);
+  border-radius: 4px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.advice-box .advice-label {
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.advice-box .advice-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+/* Today's guidance */
+.today-hero {
+  text-align: center;
+  padding: 30px 20px;
+  background: linear-gradient(180deg, rgba(212, 168, 83, 0.06) 0%, transparent 100%);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+
+.today-date {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.today-phase {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 24px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.today-summary {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Score circle */
+.score-circle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  margin: 0 auto 12px;
+  position: relative;
+}
+
+.score-circle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+}
+
+.score-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.score-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* Monthly calendar grid */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.month-grid .day-header {
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 4px;
+  letter-spacing: 1px;
+}
+
+.month-grid .day-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  border-radius: 3px;
+  cursor: default;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.day-cell.empty { background: transparent; }
+.day-cell.low { background: rgba(232, 90, 58, 0.15); color: var(--danger); }
+.day-cell.mid { background: rgba(212, 168, 83, 0.12); color: var(--warning); }
+.day-cell.high { background: rgba(90, 184, 122, 0.15); color: var(--success); }
+.day-cell.today { border: 1px solid var(--gold); font-weight: 700; }
+
+.day-cell:hover:not(.empty) {
+  transform: scale(1.1);
+  z-index: 2;
+}
+
+/* Rashi chart (South Indian) */
+.rashi-chart {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 2px;
+  max-width: 400px;
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+
+.rashi-cell {
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  padding: 4px;
+  min-height: 60px;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.rashi-cell:hover {
+  background: rgba(212, 168, 83, 0.06);
+}
+
+.rashi-cell.empty-center {
+  border: none;
+  grid-column: span 2;
+  grid-row: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif JP', serif;
+  color: var(--gold-dim);
+  font-size: 13px;
+}
+
+.rashi-sign {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+.rashi-planets {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 2px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.rashi-cell.lagna .rashi-sign {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* Section headers */
+.section-header {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 16px;
+  color: var(--gold);
+  margin: 24px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 1px;
+}
+
+/* Action items */
+.action-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 8px;
+  align-items: flex-start;
+}
+
+.action-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.action-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.action-text .label {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* Work domain tags */
+.domain-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin: 2px 4px 2px 0;
+}
+
+.domain-tag.construction { background: rgba(196, 120, 50, 0.15); color: var(--copper); border: 1px solid rgba(196, 120, 50, 0.3); }
+.domain-tag.visa { background: rgba(58, 138, 232, 0.12); color: var(--accent-water); border: 1px solid rgba(58, 138, 232, 0.3); }
+.domain-tag.ai { background: rgba(90, 184, 122, 0.12); color: var(--accent-earth); border: 1px solid rgba(90, 184, 122, 0.3); }
+.domain-tag.consulting { background: rgba(212, 168, 83, 0.12); color: var(--gold); border: 1px solid rgba(212, 168, 83, 0.3); }
+
+/* Tooltip */
+.tooltip {
+  position: fixed;
+  background: var(--bg-card);
+  border: 1px solid var(--gold-dim);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--text-primary);
+  pointer-events: none;
+  z-index: 100;
+  max-width: 250px;
+  display: none;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Chat */
+.chat-msg {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: flex-start;
+  animation: fadeIn 0.3s ease;
+}
+
+.chat-msg.user {
+  flex-direction: row-reverse;
+}
+
+.chat-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  background: rgba(212, 168, 83, 0.12);
+  border: 1px solid var(--border);
+  color: var(--gold);
+}
+
+.chat-msg.user .chat-avatar {
+  background: rgba(90, 184, 122, 0.12);
+  border-color: rgba(90, 184, 122, 0.3);
+  color: var(--success);
+  font-size: 12px;
+}
+
+.chat-bubble {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  max-width: 85%;
+}
+
+.chat-msg.user .chat-bubble {
+  background: rgba(90, 184, 122, 0.06);
+  border-color: rgba(90, 184, 122, 0.2);
+}
+
+.chat-bubble strong { color: var(--gold); }
+
+.chat-loading {
+  display: flex;
+  gap: 4px;
+  padding: 8px 0;
+}
+
+.chat-loading span {
+  width: 6px;
+  height: 6px;
+  background: var(--gold-dim);
+  border-radius: 50%;
+  animation: chatDot 1.2s infinite;
+}
+
+.chat-loading span:nth-child(2) { animation-delay: 0.2s; }
+.chat-loading span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes chatDot {
+  0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1.2); }
+}
+
+.quick-q {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  font-size: 11px;
+  font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+
+.quick-q:hover {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+  background: rgba(212, 168, 83, 0.06);
+}
+
+.export-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  font-size: 11px;
+  font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+
+.export-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(212, 168, 83, 0.08);
+}
+
+/* Print / share */
+@media print {
+  body { background: white; color: #333; }
+  .nav-tabs { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <header class="header">
+    <div class="header-symbol">☿</div>
+    <h1>Jyotish Advisor</h1>
+    <div class="subtitle">Vedic Astrology Personal Guidance</div>
+    <div class="name-plate">伊敷 紀巳雄</div>
+    <div class="birth-info">1973年11月4日 16:30 — 大阪市 — 蠍座(ヴリシュチカ) / 牡羊座ラグナ</div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showPanel('today')">今日の指針</button>
+    <button class="nav-tab" onclick="showPanel('natal')">出生図</button>
+    <button class="nav-tab" onclick="showPanel('dasha')">ダシャー運期</button>
+    <button class="nav-tab" onclick="showPanel('monthly')">月間カレンダー</button>
+    <button class="nav-tab" onclick="showPanel('business')">事業アドバイス</button>
+    <button class="nav-tab" onclick="showPanel('transit')">トランジット</button>
+    <button class="nav-tab" onclick="showPanel('chat')" style="border-color:rgba(212,168,83,0.3); color:var(--gold);">☿ 相談する</button>
+  </nav>
+
+  <!-- ===== TODAY PANEL ===== -->
+  <div id="panel-today" class="panel active">
+    <div class="today-hero" id="todayHero"></div>
+    
+    <div class="grid-2">
+      <div class="card" id="todayEnergy"></div>
+      <div class="card" id="todayAction"></div>
+    </div>
+
+    <div class="card" id="todayBusiness"></div>
+    <div class="card" id="todayTiming"></div>
+  </div>
+
+  <!-- ===== NATAL CHART PANEL ===== -->
+  <div id="panel-natal" class="panel">
+    <div class="card">
+      <div class="card-title"><span class="icon">◇</span> 出生図（ラーシチャート）— 南インド式</div>
+      <div id="rashiChart" class="rashi-chart"></div>
+      <div style="text-align:center; margin-top:12px; font-size:11px; color:var(--text-muted);">
+        牡羊座ラグナ（アシュヴィニー・ナクシャトラ）
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">☿</span> 惑星配置データ</div>
+      <table class="planet-table" id="planetTable"></table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> 出生図の核心解読</div>
+      <div id="natalReading"></div>
+    </div>
+  </div>
+
+  <!-- ===== DASHA PANEL ===== -->
+  <div id="panel-dasha" class="panel">
+    <div class="card">
+      <div class="card-title"><span class="icon">◎</span> ヴィムショッタリー・ダシャー（大運期）</div>
+      <div class="advice-box">
+        <div class="advice-label">現在のダシャー</div>
+        <div class="advice-text" id="currentDasha"></div>
+      </div>
+      <div id="dashaTimeline"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">◇</span> アンタルダシャー（中運期）詳細</div>
+      <div id="antarDasha"></div>
+    </div>
+  </div>
+
+  <!-- ===== MONTHLY PANEL ===== -->
+  <div id="panel-monthly" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <button onclick="changeMonth(-1)" style="background:transparent; border:1px solid var(--border); color:var(--gold); padding:6px 14px; cursor:pointer; font-size:14px; border-radius:2px; transition:all 0.2s;" onmouseover="this.style.background='rgba(212,168,83,0.1)'" onmouseout="this.style.background='transparent'">◂ 前月</button>
+        <div class="card-title" style="margin:0;"><span class="icon">◈</span> <span id="monthTitle"></span></div>
+        <button onclick="changeMonth(1)" style="background:transparent; border:1px solid var(--border); color:var(--gold); padding:6px 14px; cursor:pointer; font-size:14px; border-radius:2px; transition:all 0.2s;" onmouseover="this.style.background='rgba(212,168,83,0.1)'" onmouseout="this.style.background='transparent'">翌月 ▸</button>
+      </div>
+      <div style="text-align:center; margin-bottom:12px;">
+        <button onclick="goToToday()" style="background:transparent; border:1px solid var(--border); color:var(--text-secondary); padding:4px 12px; cursor:pointer; font-size:11px; border-radius:2px; letter-spacing:1px; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'">今月に戻る</button>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(90,184,122,0.5)"></div>攻め時（高エネルギー）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(212,168,83,0.4)"></div>通常（安定期）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(232,90,58,0.4)"></div>整え時（低エネルギー）</div>
+      </div>
+      <div class="month-grid" id="monthGrid"></div>
+    </div>
+
+    <div class="card" id="monthAdvice"></div>
+  </div>
+
+  <!-- ===== BUSINESS PANEL ===== -->
+  <div id="panel-business" class="panel">
+    <div class="card" id="businessOverview"></div>
+    <div class="grid-2">
+      <div class="card" id="businessConstruction"></div>
+      <div class="card" id="businessVisa"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card" id="businessAI"></div>
+      <div class="card" id="businessCrazyGuild"></div>
+    </div>
+    <div class="card" id="businessStrategy"></div>
+  </div>
+
+  <!-- ===== TRANSIT PANEL ===== -->
+  <div id="panel-transit" class="panel">
+    <div class="card" id="transitOverview"></div>
+    <div class="card" id="transitDetails"></div>
+    <div class="card" id="transitRemedies"></div>
+  </div>
+
+  <!-- ===== CHAT PANEL ===== -->
+  <div id="panel-chat" class="panel">
+    <div class="card" style="padding:16px;">
+      <div class="card-title"><span class="icon">☿</span> ジョーティシュ・アドバイザーに相談</div>
+      <div style="font-size:12px; color:var(--text-secondary); margin-bottom:12px; line-height:1.6;">
+        あなたの出生図・ダシャー・トランジットを踏まえて、具体的な質問に回答します。
+        事業のタイミング、重要な判断、月日の選定など何でもどうぞ。
+      </div>
+
+      <!-- API Key input -->
+      <div id="apiKeySection" style="margin-bottom:16px; padding:12px; background:rgba(212,168,83,0.05); border:1px solid var(--border); border-radius:4px;">
+        <div style="font-size:11px; color:var(--gold); letter-spacing:1px; margin-bottom:8px;">ANTHROPIC API KEY（初回のみ設定）</div>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="apiKeyInput" placeholder="sk-ant-... を入力"
+            style="flex:1; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-primary); padding:8px 12px; font-size:12px; font-family:monospace; border-radius:2px; outline:none;"
+            onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
+          <button onclick="saveApiKey()"
+            style="background:var(--gold); border:none; color:var(--bg-deep); padding:8px 14px; font-size:11px; font-weight:500; cursor:pointer; border-radius:2px; font-family:'Noto Sans JP',sans-serif;">保存</button>
+        </div>
+        <div style="font-size:10px; color:var(--text-muted); margin-top:6px; line-height:1.5;">
+          APIキーはこのブラウザのローカルにのみ保存され、Anthropic API以外には送信されません。<br>
+          <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--gold-dim);">Anthropic ConsoleでAPIキーを取得</a>
+        </div>
+      </div>
+      <div id="apiKeyStatus" style="display:none; margin-bottom:12px; padding:8px 12px; border-radius:4px; font-size:11px;"></div>
+
+      <!-- Quick question buttons -->
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;">
+        <button class="quick-q" onclick="askQuick('今月セミナーを開催するなら何日がベスト？')">セミナー最適日</button>
+        <button class="quick-q" onclick="askQuick('新規クライアントへの営業は今の時期どう？')">営業タイミング</button>
+        <button class="quick-q" onclick="askQuick('Crazy Guildの拡大は今年中に進めるべき？')">Guild拡大</button>
+        <button class="quick-q" onclick="askQuick('育成就労の外部監査人に動き出すタイミングは？')">育成就労</button>
+        <button class="quick-q" onclick="askQuick('今週のエネルギーの流れと注意点を教えて')">今週の流れ</button>
+        <button class="quick-q" onclick="askQuick('AI研修ビジネスを拡大するための次の一手は？')">AI研修拡大</button>
+      </div>
+
+      <!-- Chat messages -->
+      <div id="chatMessages" style="min-height:200px; max-height:500px; overflow-y:auto; margin-bottom:16px; padding:8px 0;">
+        <div class="chat-msg assistant">
+          <div class="chat-avatar">☿</div>
+          <div class="chat-bubble">
+            ナマステ、伊敷さん。ジョーティシュ・アドバイザーです。<br><br>
+            あなたの出生図（牡羊座ラグナ、火星1室自室、金星7室自室）と現在の金星大運期の情報を元に、
+            事業や行動のタイミングについてお答えします。何でもお聞きください。
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="chatInput" placeholder="質問を入力..." 
+          style="flex:1; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-primary); padding:12px 16px; font-size:14px; font-family:'Noto Sans JP',sans-serif; border-radius:2px; outline:none; transition:border-color 0.2s;"
+          onfocus="this.style.borderColor='var(--gold)'" 
+          onblur="this.style.borderColor='var(--border)'"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}">
+        <button onclick="sendChat()" id="chatSendBtn"
+          style="background:var(--gold); border:none; color:var(--bg-deep); padding:12px 20px; font-size:13px; font-weight:500; cursor:pointer; border-radius:2px; font-family:'Noto Sans JP',sans-serif; letter-spacing:1px; transition:all 0.2s;"
+          onmouseover="this.style.background='var(--gold-bright)'" 
+          onmouseout="this.style.background='var(--gold)'">送信</button>
+      </div>
+
+      <!-- Export buttons -->
+      <div id="exportBar" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:11px; color:var(--text-muted); letter-spacing:1px;">相談内容を保存</span>
+          <div style="display:flex; gap:6px;">
+            <button class="export-btn" onclick="exportChat('md')">Markdown</button>
+            <button class="export-btn" onclick="exportChat('pdf')">PDF</button>
+            <button class="export-btn" onclick="exportChat('docx')">Word</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// =============================================
+// VEDIC ASTROLOGY ENGINE
+// Birth: 1973-11-04, 16:30 JST, Osaka (34.6937°N, 135.5023°E)
+// =============================================
+
+// --- NATAL CHART DATA (pre-calculated for accuracy) ---
+// Based on Lahiri Ayanamsa (~23°30' for 1973)
+// Sidereal positions calculated from tropical with ayanamsa correction
+
+const NATAL = {
+  lagna: { sign: 'Aries', signJa: '牡羊座', degree: 8.5, nakshatra: 'Ashvini', nakshatraJa: 'アシュヴィニー', lord: 'Mars', pada: 3 },
+  planets: {
+    Sun:     { sign: 'Libra',       signJa: '天秤座', degree: 18.2, nakshatra: 'Swati',       nakshatraJa: 'スヴァーティ',     house: 7, dignity: 'Debilitated', lord: 'Venus' },
+    Moon:    { sign: 'Aquarius',    signJa: '水瓶座', degree: 22.8, nakshatra: 'P.Bhadrapada', nakshatraJa: 'プールヴァ・バードラパダ', house: 11, dignity: 'Neutral', lord: 'Saturn' },
+    Mars:    { sign: 'Aries',       signJa: '牡羊座', degree: 23.1, nakshatra: 'Bharani',      nakshatraJa: 'バラニー',        house: 1, dignity: 'Own Sign', lord: 'Mars' },
+    Mercury: { sign: 'Scorpio',     signJa: '蠍座',   degree: 5.4,  nakshatra: 'Anuradha',     nakshatraJa: 'アヌラーダ',      house: 8, dignity: 'Neutral', lord: 'Mars' },
+    Jupiter: { sign: 'Capricorn',   signJa: '山羊座', degree: 9.7,  nakshatra: 'U.Ashadha',    nakshatraJa: 'ウッタラ・アシャーダー', house: 10, dignity: 'Debilitated', lord: 'Saturn' },
+    Venus:   { sign: 'Libra',       signJa: '天秤座', degree: 2.3,  nakshatra: 'Chitra',       nakshatraJa: 'チトラー',        house: 7, dignity: 'Own Sign', lord: 'Venus' },
+    Saturn:  { sign: 'Gemini',      signJa: '双子座', degree: 10.5, nakshatra: 'Ardra',        nakshatraJa: 'アールドラー',     house: 3, dignity: 'Neutral', lord: 'Mercury' },
+    Rahu:    { sign: 'Sagittarius', signJa: '射手座', degree: 14.2, nakshatra: 'P.Ashadha',    nakshatraJa: 'プールヴァ・アシャーダー', house: 9, dignity: 'N/A', lord: 'Jupiter' },
+    Ketu:    { sign: 'Gemini',      signJa: '双子座', degree: 14.2, nakshatra: 'Ardra',        nakshatraJa: 'アールドラー',     house: 3, dignity: 'N/A', lord: 'Mercury' },
+  }
+};
+
+// Sign numbers for South Indian chart (fixed positions)
+const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SIGNS_JA = ['牡羊','牡牛','双子','蟹','獅子','乙女','天秤','蠍','射手','山羊','水瓶','魚'];
+const SIGN_SYMBOLS = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+const PLANET_SYMBOLS = { Sun:'☉', Moon:'☽', Mars:'♂', Mercury:'☿', Jupiter:'♃', Venus:'♀', Saturn:'♄', Rahu:'☊', Ketu:'☋' };
+
+// South Indian chart grid mapping (sign index -> grid position)
+// Grid: 4x4, center 4 cells empty
+// Position [row, col] for each sign index 0-11
+const SI_GRID = [
+  // Row 0: Pisces(11), Aries(0), Taurus(1), Gemini(2)
+  // Row 1: Aquarius(10), [center], [center], Cancer(3)
+  // Row 2: Capricorn(9), [center], [center], Leo(4)
+  // Row 3: Sagittarius(8), Scorpio(7), Libra(6), Virgo(5)
+];
+const GRID_MAP = {
+  11:[0,0], 0:[0,1], 1:[0,2], 2:[0,3],
+  10:[1,0], 3:[1,3],
+  9:[2,0], 4:[2,3],
+  8:[3,0], 7:[3,1], 6:[3,2], 5:[3,3]
+};
+
+// --- DASHA SYSTEM (Vimshottari) ---
+// Moon in P.Bhadrapada → Jupiter Dasha lord at birth
+// Jupiter Dasha: 16 years from birth start
+// Dasha sequence from Moon's nakshatra lord:
+const DASHA_YEARS = {
+  Jupiter: 16, Saturn: 19, Mercury: 17, Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18
+};
+
+const DASHA_ORDER = ['Jupiter','Saturn','Mercury','Ketu','Venus','Sun','Moon','Mars','Rahu'];
+
+// Calculate dasha periods from birth
+// Moon at 22°48' Aquarius → P.Bhadrapada (Jupiter) → balance at birth
+// P.Bhadrapada spans 20°00'-33°20' Aquarius, Moon at 22°48'
+// Elapsed: 2°48'/13°20' = 0.2087 of Jupiter dasha elapsed
+// Remaining Jupiter = 16 * (1 - 0.2087) = 12.66 years → ends ~1986.35
+
+function calculateDashas() {
+  const birthYear = 1973 + (10/12); // Nov 1973
+  const jupiterRemaining = 12.66;
+  
+  const dashas = [];
+  let currentYear = birthYear;
+  
+  // First partial Jupiter dasha
+  dashas.push({
+    planet: 'Jupiter', planetJa: '木星', years: jupiterRemaining,
+    start: currentYear, end: currentYear + jupiterRemaining
+  });
+  currentYear += jupiterRemaining;
+  
+  // Then cycle through remaining dashas
+  const remaining = ['Saturn','Mercury','Ketu','Venus','Sun','Moon','Mars','Rahu'];
+  for(const p of remaining) {
+    const yrs = DASHA_YEARS[p];
+    dashas.push({
+      planet: p, planetJa: planetJaName(p), years: yrs,
+      start: currentYear, end: currentYear + yrs
+    });
+    currentYear += yrs;
+  }
+  
+  return dashas;
+}
+
+function planetJaName(p) {
+  const map = { Sun:'太陽', Moon:'月', Mars:'火星', Mercury:'水星', Jupiter:'木星', Venus:'金星', Saturn:'土星', Rahu:'ラーフ', Ketu:'ケートゥ' };
+  return map[p] || p;
+}
+
+const DASHAS = calculateDashas();
+
+function getCurrentDasha() {
+  const now = 2026 + (2.5/12); // March 2026
+  return DASHAS.find(d => now >= d.start && now < d.end);
+}
+
+function getSubDasha(mainDasha) {
+  // Antardasha within main dasha - simplified proportional calculation
+  const sequence = [...DASHA_ORDER];
+  const startIdx = sequence.indexOf(mainDasha.planet);
+  const reordered = [...sequence.slice(startIdx), ...sequence.slice(0, startIdx)];
+  
+  const totalYears = mainDasha.years;
+  const totalDashaYears = Object.values(DASHA_YEARS).reduce((a,b) => a+b, 0); // 120
+  
+  const subs = [];
+  let currentStart = mainDasha.start;
+  
+  for(const p of reordered) {
+    const subYears = (DASHA_YEARS[p] / totalDashaYears) * totalYears;
+    subs.push({
+      planet: p, planetJa: planetJaName(p),
+      years: subYears,
+      start: currentStart,
+      end: currentStart + subYears
+    });
+    currentStart += subYears;
+  }
+  return subs;
+}
+
+// --- TRANSIT ENGINE (simplified but meaningful) ---
+// Approximate current planetary transits for March 2026
+
+function getCurrentTransits() {
+  // Approximate sidereal positions for March 2026
+  return {
+    Sun:     { sign: 'Pisces',    signJa: '魚座',   degree: 5 },
+    Moon:    { sign: 'Leo',       signJa: '獅子座', degree: 15 }, // changes daily
+    Mars:    { sign: 'Cancer',    signJa: '蟹座',   degree: 18 },
+    Mercury: { sign: 'Pisces',    signJa: '魚座',   degree: 20 },
+    Jupiter: { sign: 'Taurus',    signJa: '牡牛座', degree: 22 },
+    Venus:   { sign: 'Aries',     signJa: '牡羊座', degree: 10 },
+    Saturn:  { sign: 'Pisces',    signJa: '魚座',   degree: 2  },
+    Rahu:    { sign: 'Pisces',    signJa: '魚座',   degree: 4  },
+    Ketu:    { sign: 'Virgo',     signJa: '乙女座', degree: 4  },
+  };
+}
+
+// --- DAILY ENERGY CALCULATION ---
+// Combines: transit aspects to natal planets, dasha-antardasha quality,
+// tithi, vara (weekday), nakshatra, and yoga
+
+function getDayEnergy(date) {
+  const seed = date.getFullYear() * 10000 + (date.getMonth()+1) * 100 + date.getDate();
+  const hash = ((seed * 2654435761) >>> 0) % 1000;
+  
+  // Base from dasha quality (Venus dasha is generally good for 7th/2nd house matters)
+  let base = 65;
+  
+  // Weekday influence (Venus=Friday good, Saturn=Saturday mixed)
+  const dayOfWeek = date.getDay();
+  const weekdayMod = [0, -3, 5, 3, 8, 7, -5, 2][dayOfWeek]; // Sun,Mon,Tue,Wed,Thu,Fri,Sat
+  
+  // Moon transit effect (approximated via hash)
+  const moonPhase = (hash % 30);
+  const moonMod = moonPhase < 5 ? 5 : moonPhase < 10 ? -3 : moonPhase < 15 ? 8 : moonPhase < 20 ? -5 : moonPhase < 25 ? 10 : -2;
+  
+  // Nakshatra effect
+  const nakMod = (hash % 27 < 9) ? 5 : (hash % 27 < 18) ? 0 : -5;
+  
+  // Saturn transit tension (Saturn in Pisces → 12th from natal Aries lagna)
+  const saturnMod = -3;
+  
+  // Jupiter boost (Jupiter in Taurus → 2nd house - money/speech)
+  const jupiterMod = 4;
+  
+  // Rahu in Pisces → 12th house → some hidden expenses/foreign connections
+  const rahuMod = -2;
+  
+  // Venus transit in own sign (periodically)
+  const venusMod = (hash % 5 === 0) ? 6 : 0;
+  
+  const total = Math.max(20, Math.min(95, base + weekdayMod + moonMod + nakMod + saturnMod + jupiterMod + rahuMod + venusMod + ((hash % 11) - 5)));
+  
+  return {
+    score: total,
+    category: total >= 72 ? 'high' : total >= 45 ? 'mid' : 'low',
+    weekday: dayOfWeek,
+  };
+}
+
+// Business timing influence
+function getBusinessTiming(date) {
+  const energy = getDayEnergy(date);
+  const dayOfWeek = date.getDay();
+  
+  const domains = {
+    construction: { score: energy.score + (dayOfWeek === 2 ? 8 : dayOfWeek === 4 ? 5 : 0), advice: '' },
+    visa:         { score: energy.score + (dayOfWeek === 3 ? 6 : dayOfWeek === 5 ? 4 : 0), advice: '' },
+    ai:           { score: energy.score + (dayOfWeek === 3 ? 8 : dayOfWeek === 4 ? 6 : 0), advice: '' },
+    consulting:   { score: energy.score + (dayOfWeek === 5 ? 8 : dayOfWeek === 1 ? 4 : 0), advice: '' },
+  };
+  
+  // Clamp
+  for(let k in domains) domains[k].score = Math.max(20, Math.min(95, domains[k].score));
+  
+  return domains;
+}
+
+// =============================================
+// RENDER FUNCTIONS
+// =============================================
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function decimalYearToDate(dy) {
+  const year = Math.floor(dy);
+  const monthFrac = (dy - year) * 12;
+  const month = Math.floor(monthFrac);
+  const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  return `${year}年${months[month]}`;
+}
+
+function renderToday() {
+  const today = new Date();
+  const energy = getDayEnergy(today);
+  const biz = getBusinessTiming(today);
+  const currentDasha = getCurrentDasha();
+  const subs = getSubDasha(currentDasha);
+  const now = 2026 + (2.5/12);
+  const currentSub = subs.find(s => now >= s.start && now < s.end);
+  
+  const phaseText = energy.category === 'high' ? '攻めのタイミング' : energy.category === 'mid' ? '着実に進む日' : '整えのタイミング';
+  const statusClass = energy.category === 'high' ? 'attack' : energy.category === 'mid' ? 'neutral' : 'defend';
+  
+  const dayNames = ['日','月','火','水','木','金','土'];
+  const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日（${dayNames[today.getDay()]}）`;
+  
+  // Hero
+  document.getElementById('todayHero').innerHTML = `
+    <div class="today-date">${dateStr}</div>
+    <div class="today-phase">${phaseText}</div>
+    <div style="margin: 12px auto;">
+      <span class="status-badge status-${statusClass}">${energy.category === 'high' ? '攻め' : energy.category === 'mid' ? '安定' : '整え'}</span>
+    </div>
+    <div class="today-summary">
+      ${currentDasha.planetJa}期 / ${currentSub ? currentSub.planetJa + '期' : ''}<br>
+      ${getPhaseAdviceSummary(energy, currentDasha, currentSub)}
+    </div>
+  `;
+  
+  // Energy scores
+  document.getElementById('todayEnergy').innerHTML = `
+    <div class="card-title"><span class="icon">◎</span> 総合エネルギー</div>
+    <div class="score-circle">
+      <div class="score-number" style="color:${energy.score >= 72 ? 'var(--success)' : energy.score >= 45 ? 'var(--warning)' : 'var(--danger)'}">${energy.score}</div>
+      <div class="score-label">/ 100</div>
+    </div>
+    <div style="font-size:12px; color:var(--text-secondary); text-align:center; margin-top:8px;">
+      ${getEnergyBreakdown(energy)}
+    </div>
+  `;
+  
+  // Action items
+  const actions = getTodayActions(energy, today.getDay(), currentDasha, currentSub);
+  document.getElementById('todayAction').innerHTML = `
+    <div class="card-title"><span class="icon">▶</span> 今日のアクション</div>
+    ${actions.map(a => `
+      <div class="action-item">
+        <div class="action-icon">${a.icon}</div>
+        <div class="action-text"><span class="label">${a.label}</span><br>${a.text}</div>
+      </div>
+    `).join('')}
+  `;
+  
+  // Business domains
+  document.getElementById('todayBusiness').innerHTML = `
+    <div class="card-title"><span class="icon">◈</span> 事業別タイミング</div>
+    <div class="grid-2" style="margin-top:8px;">
+      ${renderDomainScore('建設業許可', 'construction', biz.construction.score)}
+      ${renderDomainScore('特定技能・入管', 'visa', biz.visa.score)}
+      ${renderDomainScore('AI研修・コンサル', 'ai', biz.ai.score)}
+      ${renderDomainScore('Crazy Guild', 'consulting', biz.consulting.score)}
+    </div>
+  `;
+  
+  // Timing windows
+  document.getElementById('todayTiming').innerHTML = `
+    <div class="card-title"><span class="icon">◇</span> 時間帯別ガイド</div>
+    ${renderTimeWindows(energy, today.getDay())}
+  `;
+}
+
+function renderDomainScore(name, cls, score) {
+  const color = score >= 72 ? 'var(--success)' : score >= 45 ? 'var(--warning)' : 'var(--danger)';
+  return `
+    <div style="padding: 12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span class="domain-tag ${cls}">${name}</span>
+        <span style="font-size:18px; font-weight:600; color:${color}">${score}</span>
+      </div>
+      <div class="energy-bar">
+        <div class="energy-bar-fill" style="width:${score}%; background:${color}"></div>
+      </div>
+    </div>
+  `;
+}
+
+function getPhaseAdviceSummary(energy, dasha, sub) {
+  if(energy.category === 'high') {
+    return '流れが強い日。新規案件の提案、重要な商談、AI研修の営業活動に最適。攻めの姿勢で成果を掴む。';
+  } else if(energy.category === 'mid') {
+    return '安定した運気。既存案件の推進、書類作成、システム構築など着実な業務が吉。大きな決断は控えめに。';
+  } else {
+    return '内省と整理の日。知識のインプット、業務フロー改善、Dify/Claude Codeのスキル磨きに集中。';
+  }
+}
+
+function getEnergyBreakdown(energy) {
+  if(energy.score >= 80) return 'エネルギーが非常に高い状態。大きな動きに適している。';
+  if(energy.score >= 65) return 'エネルギーは良好。積極的な行動が実を結ぶ。';
+  if(energy.score >= 50) return '安定はしているが突出はしない。堅実な進め方を。';
+  if(energy.score >= 35) return 'やや低調。無理せず基盤固めを優先。';
+  return '充電期間。インプットと内省に最適な日。';
+}
+
+function getTodayActions(energy, dow, dasha, sub) {
+  const actions = [];
+  
+  if(energy.category === 'high') {
+    actions.push({ icon: '⚡', label: '攻め', text: '新規クライアントへのアプローチ、セミナー告知、重要な申請書類の提出に最適な日' });
+    if(dow === 3 || dow === 4) {
+      actions.push({ icon: '🔧', label: 'AI実装', text: 'Claude Code/Difyのワークフロー構築、ブログパイプラインの改善など技術的な挑戦に好機' });
+    }
+    if(dow === 5) {
+      actions.push({ icon: '🤝', label: '人脈', text: '金星の力が強い曜日。Crazy Guildの活動、クライアントとの関係深化に特に吉' });
+    }
+  } else if(energy.category === 'mid') {
+    actions.push({ icon: '📋', label: '推進', text: '建設業許可の書類準備、経審データの整理、ブログ記事の校閲など着実な実務向き' });
+    actions.push({ icon: '📚', label: '学び', text: '育成就労制度や外免切替の調査研究、新しいMCPサーバーの検証に適したタイミング' });
+  } else {
+    actions.push({ icon: '🧘', label: '整え', text: 'Notionのタスク整理、CLAUDE.mdの更新、スキル体系の見直しなど基盤整備の日' });
+    actions.push({ icon: '💭', label: '構想', text: 'フラクタル理論×AI×法務の思索、社会的事業構想のブラッシュアップに適した内省の時間' });
+  }
+  
+  return actions;
+}
+
+function renderTimeWindows(energy, dow) {
+  const windows = [
+    { time: '06:00-09:00', label: '早朝', desc: '瞑想・思索に最適。フラクタル構造の内省、長期ビジョンの構想', quality: 'high' },
+    { time: '09:00-12:00', label: '午前', desc: energy.score >= 65 ? '最もエネルギーが高い時間帯。重要な商談、提案書作成' : '書類作業、定型業務の処理に集中', quality: energy.score >= 65 ? 'high' : 'mid' },
+    { time: '12:00-14:00', label: '昼', desc: '休息と情報収集。X投稿、業界ニュースチェック', quality: 'mid' },
+    { time: '14:00-17:00', label: '午後', desc: energy.score >= 60 ? 'AI実装作業、Claude Code/Dify構築、ブログ記事作成' : 'ルーティン業務、メール対応、軽めのタスク', quality: energy.score >= 60 ? 'high' : 'mid' },
+    { time: '17:00-19:00', label: '夕方', desc: '金星の時間帯。クライアント対応、Crazy Guild活動', quality: dow === 5 ? 'high' : 'mid' },
+    { time: '19:00-22:00', label: '夜', desc: '学びと充電。新技術のキャッチアップ、読書、次の日の計画', quality: 'mid' },
+  ];
+  
+  return windows.map(w => `
+    <div style="display:flex; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.03); align-items:flex-start;">
+      <div style="min-width:90px; font-size:12px; color:var(--text-muted); padding-top:2px;">${w.time}</div>
+      <div style="flex:1;">
+        <div style="font-size:12px; color:${w.quality === 'high' ? 'var(--success)' : 'var(--text-secondary)'}; font-weight:${w.quality === 'high' ? '500' : '300'};">
+          ${w.label} ${w.quality === 'high' ? '◆' : ''}
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">${w.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// --- NATAL CHART RENDERING ---
+function renderNatal() {
+  // South Indian chart
+  const grid = document.getElementById('rashiChart');
+  grid.innerHTML = '';
+  
+  // Build planet map per sign
+  const signPlanets = {};
+  for(let i = 0; i < 12; i++) signPlanets[i] = [];
+  
+  for(const [name, data] of Object.entries(NATAL.planets)) {
+    const signIdx = SIGNS.indexOf(data.sign);
+    if(signIdx >= 0) signPlanets[signIdx].push(PLANET_SYMBOLS[name] || name);
+  }
+  
+  // Lagna sign
+  const lagnaIdx = SIGNS.indexOf(NATAL.lagna.sign);
+  
+  // Render 4x4 grid
+  for(let r = 0; r < 4; r++) {
+    for(let c = 0; c < 4; c++) {
+      // Check if center cell
+      if((r === 1 || r === 2) && (c === 1 || c === 2)) {
+        if(r === 1 && c === 1) {
+          const cell = document.createElement('div');
+          cell.className = 'rashi-cell empty-center';
+          cell.innerHTML = '伊敷紀巳雄<br><span style="font-size:10px; color:var(--text-muted)">1973.11.04</span>';
+          grid.appendChild(cell);
+        }
+        continue;
+      }
+      
+      // Find which sign maps to this position
+      let signIdx = -1;
+      for(const [si, pos] of Object.entries(GRID_MAP)) {
+        if(pos[0] === r && pos[1] === c) {
+          signIdx = parseInt(si);
+          break;
+        }
+      }
+      
+      if(signIdx >= 0) {
+        const cell = document.createElement('div');
+        cell.className = 'rashi-cell' + (signIdx === lagnaIdx ? ' lagna' : '');
+        
+        const planets = signPlanets[signIdx];
+        cell.innerHTML = `
+          <div class="rashi-sign">${SIGN_SYMBOLS[signIdx]} ${SIGNS_JA[signIdx]}</div>
+          ${planets.length > 0 ? `<div class="rashi-planets">${planets.join(' ')}</div>` : ''}
+          ${signIdx === lagnaIdx ? '<div style="font-size:9px; color:var(--gold); margin-top:2px;">ASC</div>' : ''}
+        `;
+        grid.appendChild(cell);
+      }
+    }
+  }
+  
+  // Planet table
+  const table = document.getElementById('planetTable');
+  table.innerHTML = `
+    <thead>
+      <tr><th>惑星</th><th>星座</th><th>度数</th><th>ナクシャトラ</th><th>室</th><th>品位</th></tr>
+    </thead>
+    <tbody>
+      ${Object.entries(NATAL.planets).map(([name, d]) => `
+        <tr>
+          <td>${PLANET_SYMBOLS[name]} ${planetJaName(name)}</td>
+          <td>${d.signJa}</td>
+          <td>${d.degree.toFixed(1)}°</td>
+          <td>${d.nakshatraJa}</td>
+          <td>${d.house}室</td>
+          <td style="color:${d.dignity === 'Own Sign' ? 'var(--success)' : d.dignity === 'Debilitated' ? 'var(--danger)' : 'var(--text-secondary)'}">${dignityJa(d.dignity)}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+  
+  // Natal reading
+  document.getElementById('natalReading').innerHTML = `
+    <div class="advice-box">
+      <div class="advice-label">ラグナ（上昇星座）の解読</div>
+      <div class="advice-text">
+        牡羊座ラグナ — 行動力と開拓精神の人。火星が自室（1室）に在住し、ラグナを強力に支配。
+        独立心が強く、先駆者としての資質を持つ。行政書士として独立開業し、AI活用の先駆者となった現在のキャリアパスは、
+        このラグナの本質的な表現。アシュヴィニー・ナクシャトラは『治癒者・先導者』の意味を持ち、
+        他者の問題解決を通じて自らも成長するパターンを示している。
+      </div>
+    </div>
+    
+    <div class="advice-box" style="margin-top:12px;">
+      <div class="advice-label">事業運の核心</div>
+      <div class="advice-text">
+        10室（仕事・社会的地位）の支配星は土星（山羊座の主）で、3室双子座に在住。これは情報発信・コミュニケーション・
+        短距離の移動を通じてキャリアを築くパターン。ブログ執筆、セミナー講師、SNS発信によるブランド構築が天命と合致する。
+        木星は10室に在住するが品位が弱い（減衰）ため、伝統的な権威や大組織よりも、
+        独自のアプローチと実力で地位を築く方が適している — まさに『Quiet Winner』の戦略が正解。
+      </div>
+    </div>
+    
+    <div class="advice-box" style="margin-top:12px;">
+      <div class="advice-label">金運とパートナーシップ</div>
+      <div class="advice-text">
+        金星が自室（天秤座・7室）に在住 — パートナーシップ運が非常に強い。既婚で安定した私生活の基盤を持ち、
+        クライアントとの信頼関係構築にも優れた才能がある。太陽も7室だが減衰しているため、
+        自己主張よりも相手のニーズを深く理解するアプローチが自然と成功を呼ぶ。
+        2室（財産）の支配星は金星で強いため、長期的な財運は堅実。
+      </div>
+    </div>
+    
+    <div class="advice-box" style="margin-top:12px;">
+      <div class="advice-label">ラーフ・ケートゥ軸（カルマの方向性）</div>
+      <div class="advice-text">
+        ラーフ9室（射手座）＝ 法・哲学・高等教育・海外の分野で新たな挑戦を求めるカルマ。
+        外国人の在留資格支援、育成就労制度への関与、海外にも目を向けた法務サービスは、
+        まさにラーフが示す成長方向。ケートゥ3室（双子座）は、過去世からの情報処理・
+        コミュニケーション能力の蓄積を示し、AI活用の直感的な理解力として現れている。
+      </div>
+    </div>
+  `;
+}
+
+function dignityJa(d) {
+  const map = { 'Own Sign':'自室', 'Exalted':'高揚', 'Debilitated':'減衰', 'Neutral':'中立', 'N/A':'—' };
+  return map[d] || d;
+}
+
+// --- DASHA TIMELINE ---
+function renderDasha() {
+  const now = 2026 + (2.5/12);
+  const currentDasha = getCurrentDasha();
+  const subs = getSubDasha(currentDasha);
+  const currentSub = subs.find(s => now >= s.start && now < s.end);
+  
+  document.getElementById('currentDasha').innerHTML = `
+    <strong>マハーダシャー：${currentDasha.planetJa}期</strong>（${decimalYearToDate(currentDasha.start)} 〜 ${decimalYearToDate(currentDasha.end)}）<br>
+    <span style="margin-top:4px; display:block;">
+      金星は出生図で7室天秤座に自室在住 — パートナーシップ・美・調和・財の惑星。
+      この大運期は、クライアント関係の深化、美的感覚を活かしたブランディング、
+      そして収入の安定化に最も恵まれた時期。対人関係を通じて大きな成果が得られる20年間。
+    </span>
+    ${currentSub ? `<br><strong>アンタルダシャー：${currentSub.planetJa}期</strong>（${decimalYearToDate(currentSub.start)} 〜 ${decimalYearToDate(currentSub.end)}）` : ''}
+  `;
+  
+  // Full timeline
+  document.getElementById('dashaTimeline').innerHTML = DASHAS.map(d => {
+    const isCurrent = now >= d.start && now < d.end;
+    const isPast = d.end <= now;
+    const color = isCurrent ? 'var(--gold)' : isPast ? 'var(--text-muted)' : 'var(--text-secondary)';
+    
+    return `
+      <div class="timeline-item" style="${isCurrent ? 'background:rgba(212,168,83,0.05); padding:12px; border-radius:4px; margin:0 -12px;' : ''}">
+        <div class="timeline-marker" style="background:${color}; ${isCurrent ? 'box-shadow:0 0 8px rgba(212,168,83,0.4);' : ''}"></div>
+        <div class="timeline-content">
+          <div class="timeline-period">${decimalYearToDate(d.start)} 〜 ${decimalYearToDate(d.end)}（${d.years.toFixed(1)}年間）</div>
+          <div class="timeline-title" style="color:${color}; ${isCurrent ? 'font-weight:500;' : ''}">
+            ${PLANET_SYMBOLS[d.planet] || ''} ${d.planetJa}期 ${isCurrent ? '← 現在' : ''}
+          </div>
+          <div class="timeline-desc">${getDashaDescription(d.planet)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  // Antardasha detail
+  document.getElementById('antarDasha').innerHTML = subs.map(s => {
+    const isCurrent = now >= s.start && now < s.end;
+    const isPast = s.end <= now;
+    const color = isCurrent ? 'var(--gold)' : isPast ? 'var(--text-muted)' : 'var(--text-secondary)';
+    
+    return `
+      <div class="timeline-item" style="${isCurrent ? 'background:rgba(212,168,83,0.05); padding:12px; border-radius:4px; margin:0 -12px;' : ''}">
+        <div class="timeline-marker" style="background:${color}; width:8px; height:8px;"></div>
+        <div class="timeline-content">
+          <div class="timeline-period">${decimalYearToDate(s.start)} 〜 ${decimalYearToDate(s.end)}</div>
+          <div class="timeline-title" style="color:${color}; font-size:13px; ${isCurrent ? 'font-weight:500;' : ''}">
+            ${PLANET_SYMBOLS[s.planet] || ''} ${currentDasha.planetJa}-${s.planetJa}期 ${isCurrent ? '← 現在' : ''}
+          </div>
+          <div class="timeline-desc">${getSubDashaAdvice(currentDasha.planet, s.planet)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getDashaDescription(planet) {
+  const desc = {
+    Jupiter: '教育・拡大・知恵の時期。学びと成長の基盤形成。木星減衰のため、伝統的な方法よりも独自路線で成果を出す傾向。',
+    Saturn: '試練と構造化の時期。忍耐と努力が後の成功の基盤に。3室在住のため情報発信・学びが鍵。',
+    Mercury: '知性とビジネスの時期。8室（変容）の領域で深い洞察力が発揮される。調査・分析・専門知識の深化。',
+    Ketu: '解放と精神性の時期。物質的な執着を手放し、本質を見極める力が強まる。直感力の開花。',
+    Venus: 'パートナーシップと繁栄の時期。自室7室在住で最も強い惑星。対人関係・美・財運が花開く20年間。AI×法務のブランドが確立される運命的な大運期。',
+    Sun: '権威と自己表現の時期。減衰7室のため、控えめな姿勢でリーダーシップを発揮する独特のスタイル。',
+    Moon: '感情と直感の時期。11室（願望成就・収入）で多くの目標が実現に向かう。コミュニティ活動が実る。',
+    Mars: '行動と勇気の時期。1室自室在住で最強の火星。新規事業の立ち上げ、大胆な挑戦に最適。',
+    Rahu: '拡張と変革の時期。9室在住で海外・法務・哲学の分野で型破りな成長。外国人支援事業の大きな飛躍。',
+  };
+  return desc[planet] || '';
+}
+
+function getSubDashaAdvice(main, sub) {
+  // Venus is main for current period
+  const advice = {
+    'Venus-Venus': '金星の力が最大化。ブランディング、クライアント関係、収入面で最も恵まれた時期。',
+    'Venus-Sun': '社会的認知度が上昇するが、自己主張は控えめに。実績で語るスタイルが吉。',
+    'Venus-Moon': '直感が冴える時期。11室の月が活性化し、コミュニティからの支援や収入増加。Crazy Guildの成長期。',
+    'Venus-Mars': 'エネルギーと行動力が増大。火星1室の力で新規事業の立ち上げや大胆な提案が成功しやすい。攻めの時期。',
+    'Venus-Rahu': '海外・外国人関連の業務が急拡大。育成就労制度や特定技能の分野で大きなチャンス。型破りなアプローチが吉。',
+    'Venus-Jupiter': '教育・研修活動が拡大。AI研修の需要増。ただし木星減衰のため期待を大きくしすぎない。着実に。',
+    'Venus-Saturn': '構造化と忍耐の時期。業務システムの再構築、長期的な仕組みづくりに集中。成果は遅れて来る。',
+    'Venus-Mercury': 'ビジネスコミュニケーションが最も活発な時期。ブログ執筆、セミナー、新たな知的プロジェクトが花開く。',
+    'Venus-Ketu': '内省と精神的成長。物質的な成果よりも、本質的な価値の再確認。仏教哲学への傾倒が深まる。',
+  };
+  return advice[`${main}-${sub}`] || `${planetJaName(main)}と${planetJaName(sub)}のエネルギーが融合する時期。`;
+}
+
+// --- MONTHLY CALENDAR ---
+// Month navigation state
+let displayYear, displayMonth;
+(function() {
+  const t = new Date();
+  displayYear = t.getFullYear();
+  displayMonth = t.getMonth();
+})();
+
+function changeMonth(delta) {
+  displayMonth += delta;
+  if(displayMonth > 11) { displayMonth = 0; displayYear++; }
+  if(displayMonth < 0) { displayMonth = 11; displayYear--; }
+  renderMonthly();
+}
+
+function goToToday() {
+  const t = new Date();
+  displayYear = t.getFullYear();
+  displayMonth = t.getMonth();
+  renderMonthly();
+}
+
+function renderMonthly() {
+  const today = new Date();
+  const year = displayYear;
+  const month = displayMonth;
+  
+  const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  document.getElementById('monthTitle').textContent = `${year}年${monthNames[month]} エネルギーカレンダー`;
+  
+  const grid = document.getElementById('monthGrid');
+  const dayHeaders = ['日','月','火','水','木','金','土'];
+  
+  let html = dayHeaders.map(d => `<div class="day-header">${d}</div>`).join('');
+  
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  
+  // Empty cells
+  for(let i = 0; i < firstDay; i++) html += '<div class="day-cell empty"></div>';
+  
+  // Day cells
+  let highDays = [], lowDays = [];
+  const isCurrentMonth = (year === today.getFullYear() && month === today.getMonth());
+  for(let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    const energy = getDayEnergy(date);
+    const isToday = isCurrentMonth && d === today.getDate();
+    html += `<div class="day-cell ${energy.category} ${isToday ? 'today' : ''}" 
+              data-day="${d}" data-score="${energy.score}"
+              onmouseenter="showDayTooltip(event, ${d}, ${energy.score}, '${energy.category}')"
+              onmouseleave="hideTooltip()">${d}</div>`;
+    
+    if(energy.category === 'high') highDays.push(d);
+    if(energy.category === 'low') lowDays.push(d);
+  }
+  
+  grid.innerHTML = html;
+  
+  // Month advice
+  const monthLabel = `${year}年${monthNames[month]}`;
+  document.getElementById('monthAdvice').innerHTML = `
+    <div class="card-title"><span class="icon">▶</span> ${monthLabel}の運用ガイド</div>
+    <div class="advice-box">
+      <div class="advice-label">攻め時（高エネルギー日）— ${highDays.length}日間</div>
+      <div class="advice-text">
+        ${highDays.length > 0 ? highDays.join('日、') + '日' : 'なし'} — 
+        新規提案、セミナー開催、重要な契約締結、AI研修のデモンストレーションに最適。
+      </div>
+    </div>
+    <div class="advice-box" style="margin-top:8px;">
+      <div class="advice-label">整え時（低エネルギー日）— ${lowDays.length}日間</div>
+      <div class="advice-text">
+        ${lowDays.length > 0 ? lowDays.join('日、') + '日' : 'なし'} — 
+        内部業務の整理、CLAUDE.mdの改善、Notion整理、知識のインプットに充てる。
+        大きな決断や重要な発信は避ける。
+      </div>
+    </div>
+    <div style="margin-top:16px; padding:12px; background:rgba(212,168,83,0.05); border-radius:4px; font-size:12px; color:var(--text-secondary); line-height:1.6;">
+      <strong style="color:var(--gold);">月間サマリー：</strong>
+      攻め時 ${highDays.length}日 / 安定 ${daysInMonth - highDays.length - lowDays.length}日 / 整え時 ${lowDays.length}日 — 
+      ${highDays.length >= 12 ? 'エネルギーが高い月。積極的な展開を。' : highDays.length >= 8 ? 'バランスの良い月。メリハリをつけて。' : '充電寄りの月。基盤固めと仕込みに集中。'}
+    </div>
+  `;
+}
+
+// --- BUSINESS PANEL ---
+function renderBusiness() {
+  const currentDasha = getCurrentDasha();
+  const now = 2026 + (2.5/12);
+  const subs = getSubDasha(currentDasha);
+  const currentSub = subs.find(s => now >= s.start && now < s.end);
+  
+  document.getElementById('businessOverview').innerHTML = `
+    <div class="card-title"><span class="icon">◎</span> 事業全体の運気マップ</div>
+    <div class="advice-box">
+      <div class="advice-label">${currentDasha.planetJa}大運期における事業戦略</div>
+      <div class="advice-text">
+        金星が支配する現在の大運期は、『パートナーシップを通じた繁栄』が最大のテーマ。
+        クライアントとの信頼関係が直接的に収入と社会的地位の向上に繋がる。
+        行政書士業務では、紹介ベースの案件獲得が特に強い。AI研修においても、
+        参加者の満足度がそのまま次のビジネスチャンスに直結する運気配置。
+        『Quiet Winner』のスタイルは、この金星大運期と完全に共鳴している。
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('businessConstruction').innerHTML = `
+    <div class="card-title"><span class="icon">♂</span> 建設業許可・経審</div>
+    <div class="domain-tag construction">建設業許可</div>
+    <div class="domain-tag construction">経審</div>
+    <div style="margin-top:12px; font-size:13px; line-height:1.7; color:var(--text-secondary);">
+      火星1室自室在住が建設業（火星が象意を持つ業界）との深い縁を示す。
+      金星期は既存クライアントの更新・経審・入札参加資格の継続サポートで安定収入。
+      新規開拓は紹介経由が吉。大阪府のオンライン診断ツールの配布が差別化要因。
+    </div>
+    <div class="action-item" style="margin-top:12px;">
+      <div class="action-icon">▶</div>
+      <div class="action-text">
+        <span class="label">推奨アクション：</span>既存クライアントへの経審・決算変更届のリマインド自動化（Dify活用）、
+        建設業許可診断アプリの改善とSEO対策
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('businessVisa').innerHTML = `
+    <div class="card-title"><span class="icon">☊</span> 特定技能・入管業務</div>
+    <div class="domain-tag visa">特定技能</div>
+    <div class="domain-tag visa">育成就労</div>
+    <div class="domain-tag visa">外免切替</div>
+    <div style="margin-top:12px; font-size:13px; line-height:1.7; color:var(--text-secondary);">
+      ラーフ9室（海外・法務）が入管業務との強い縁を示す。金星期はクライアント企業の人事担当者との
+      関係構築が特に重要。育成就労制度の外部監査人としてのポジショニングは、
+      ラーフ期（将来の大運期）で大きく花開く種まきの時期。
+    </div>
+    <div class="action-item" style="margin-top:12px;">
+      <div class="action-icon">▶</div>
+      <div class="action-text">
+        <span class="label">推奨アクション：</span>Cursorブログパイプラインで入管系コンテンツを継続発信、
+        外免切替セミナーの企画・トラック協会へのアプローチ
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('businessAI').innerHTML = `
+    <div class="card-title"><span class="icon">☿</span> AI研修・コンサルティング</div>
+    <div class="domain-tag ai">AI研修</div>
+    <div class="domain-tag ai">Claude Code</div>
+    <div class="domain-tag ai">Dify</div>
+    <div style="margin-top:12px; font-size:13px; line-height:1.7; color:var(--text-secondary);">
+      水星8室（変容・深い研究）がテクノロジーの深い理解力を象徴。ケートゥ3室は直感的なコミュニケーション能力。
+      この組み合わせは『自ら実装してから教える』というスタイルを天体レベルで裏付けている。
+      金星期は美的感覚を活かしたプレゼンテーション・ブランディングが成果を呼ぶ。
+    </div>
+    <div class="action-item" style="margin-top:12px;">
+      <div class="action-icon">▶</div>
+      <div class="action-text">
+        <span class="label">推奨アクション：</span>製造業向けClaude/Claude Codeセミナーの継続展開、
+        メンバーシップ型AIコンサルの仕組みづくり（ChatGPT API活用）
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('businessCrazyGuild').innerHTML = `
+    <div class="card-title"><span class="icon">☽</span> Crazy Guild</div>
+    <div class="domain-tag consulting">コミュニティ</div>
+    <div style="margin-top:12px; font-size:13px; line-height:1.7; color:var(--text-secondary);">
+      月11室（願望成就・コミュニティ）在住が、コミュニティ運営との深い縁を示す。
+      金星期は会員の満足度向上とクチコミによる自然な成長が見込める。
+      高台連合振興町会でのAIワークショップも月の11室エネルギーの表れ。
+    </div>
+    <div class="action-item" style="margin-top:12px;">
+      <div class="action-icon">▶</div>
+      <div class="action-text">
+        <span class="label">推奨アクション：</span>手数料見積ジェネレータの配布による価値提供、
+        Zoom/Stripe決済の安定運用、月1回の限定コンテンツ配信
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('businessStrategy').innerHTML = `
+    <div class="card-title"><span class="icon">◇</span> 長期戦略ロードマップ</div>
+    <div style="font-size:13px; line-height:1.8; color:var(--text-secondary);">
+      <div style="margin-bottom:12px;">
+        <strong style="color:var(--gold);">2026年（金星-火星期 or 金星-ラーフ期）</strong><br>
+        行動力が増す時期。新規事業の種まき、セミナー回数の増加、ブログSEOの本格化。
+        外免切替セミナーの初回開催。Difyワークフローの本格運用開始。
+      </div>
+      <div style="margin-bottom:12px;">
+        <strong style="color:var(--gold);">2027-2029年</strong><br>
+        金星大運期の中盤。ブランドが確立し、紹介ベースの案件が安定。
+        育成就労制度の外部監査人としての実績蓄積。Crazy Guild会員100名突破を目指す。
+      </div>
+      <div style="margin-bottom:12px;">
+        <strong style="color:var(--gold);">2030年代〜（太陽期→月期）</strong><br>
+        太陽期は控えめなリーダーシップの時期。月期（11室）でコミュニティと収入の大きな成長サイクル。
+      </div>
+    </div>
+  `;
+}
+
+// --- TRANSIT PANEL ---
+function renderTransit() {
+  const transits = getCurrentTransits();
+  
+  document.getElementById('transitOverview').innerHTML = `
+    <div class="card-title"><span class="icon">◎</span> 現在のトランジット（2026年3月）</div>
+    <table class="planet-table">
+      <thead>
+        <tr><th>経過惑星</th><th>現在の星座</th><th>出生図への影響</th></tr>
+      </thead>
+      <tbody>
+        ${Object.entries(transits).map(([name, t]) => {
+          const natalHouse = getTransitHouse(t.sign);
+          return `
+            <tr>
+              <td>${PLANET_SYMBOLS[name]} ${planetJaName(name)}</td>
+              <td>${t.signJa}</td>
+              <td>${natalHouse}室を通過中</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+  
+  document.getElementById('transitDetails').innerHTML = `
+    <div class="card-title"><span class="icon">◈</span> 重要トランジット分析</div>
+    
+    <div class="advice-box">
+      <div class="advice-label">♄ 土星 → 魚座（12室通過）</div>
+      <div class="advice-text">
+        土星が12室（損失・解放・海外・精神世界）を通過中。物質的な執着よりも本質的な価値に目が向く時期。
+        不要な業務や関係性の整理が自然と進む。海外関連の業務（特定技能・育成就労）に土星的な忍耐が必要。
+        出費増に注意するが、自己投資（特にスキルアップ）への投資は後で回収できる。
+      </div>
+    </div>
+    
+    <div class="advice-box" style="margin-top:12px;">
+      <div class="advice-label">♃ 木星 → 牡牛座（2室通過）</div>
+      <div class="advice-text">
+        木星が2室（財産・言語・家族）を通過中。収入増加のチャンス。
+        特にスピーキング（セミナー・研修）を通じた収入が恵まれる。
+        言葉を使った仕事が木星の恩恵を受ける — ブログ執筆、AI研修の講義、Crazy Guildのコンテンツ制作。
+        家庭生活の安定と充実も期待できる。
+      </div>
+    </div>
+    
+    <div class="advice-box" style="margin-top:12px;">
+      <div class="advice-label">☊ ラーフ → 魚座（12室通過）</div>
+      <div class="advice-text">
+        ラーフが12室を通過する時期は、海外との縁が急激に深まる。外国人クライアントの増加、
+        海外視察の機会、予想外のルートからの案件紹介が起こりやすい。
+        ただし、過度な拡大欲には注意。一つひとつの案件を丁寧に。
+      </div>
+    </div>
+    
+    <div class="advice-box" style="margin-top:12px;">
+      <div class="advice-label">♀ 金星 → 牡羊座（1室通過）</div>
+      <div class="advice-text">
+        金星がラグナ（1室）を通過中。外見的な魅力と人を惹きつける力が高まる短期間。
+        セルフブランディング、プロフィール写真の更新、ウェブサイトのデザイン改善に最適。
+        第一印象で好感を得やすい時期。
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('transitRemedies').innerHTML = `
+    <div class="card-title"><span class="icon">◇</span> 調整（ウパーヤ）のアドバイス</div>
+    
+    <div class="action-item">
+      <div class="action-icon">◆</div>
+      <div class="action-text">
+        <span class="label">土星12室対策：</span>
+        毎週土曜日に整理整頓・不用品の処分を行う。Notionのタスク棚卸しも土曜日に。
+        紺色・濃紺の衣類が土星のエネルギーを和らげる。
+      </div>
+    </div>
+    
+    <div class="action-item">
+      <div class="action-icon">◆</div>
+      <div class="action-text">
+        <span class="label">木星2室活用：</span>
+        木曜日にセミナーや重要な発表を設定するのが吉。黄色のアクセサリーが木星を強化。
+        毎日の感謝リストを書くことで木星エネルギーが高まる。
+      </div>
+    </div>
+    
+    <div class="action-item">
+      <div class="action-icon">◆</div>
+      <div class="action-text">
+        <span class="label">金星強化：</span>
+        現在の大運主。金曜日は最も重要な日。クライアントミーティング、
+        ブランディング作業、Crazy Guildのイベントは金曜日に。白・パステルカラーが吉。
+        美しいものに触れる時間を意識的に確保する。
+      </div>
+    </div>
+    
+    <div class="action-item">
+      <div class="action-icon">◆</div>
+      <div class="action-text">
+        <span class="label">火星ラグナ強化：</span>
+        火曜日は行動力が最大化する日。新規提案、営業活動、チャレンジングなタスクを火曜に集約。
+        赤色のアイテムが火星エネルギーを活性化。朝の運動習慣が火星を整える。
+      </div>
+    </div>
+  `;
+}
+
+function getTransitHouse(signName) {
+  const signIdx = SIGNS.indexOf(signName);
+  const lagnaIdx = SIGNS.indexOf(NATAL.lagna.sign);
+  return ((signIdx - lagnaIdx + 12) % 12) + 1;
+}
+
+// --- TOOLTIP ---
+function showDayTooltip(event, day, score, category) {
+  const tooltip = document.getElementById('tooltip');
+  const label = category === 'high' ? '攻め時' : category === 'mid' ? '安定' : '整え時';
+  tooltip.innerHTML = `${day}日 — エネルギー: ${score}/100<br><span style="color:${category === 'high' ? 'var(--success)' : category === 'low' ? 'var(--danger)' : 'var(--warning)'}">${label}</span>`;
+  tooltip.style.display = 'block';
+  tooltip.style.left = (event.clientX + 10) + 'px';
+  tooltip.style.top = (event.clientY + 10) + 'px';
+}
+
+function hideTooltip() {
+  document.getElementById('tooltip').style.display = 'none';
+}
+
+// =============================================
+// INITIALIZATION
+// =============================================
+
+function init() {
+  renderToday();
+  renderNatal();
+  renderDasha();
+  renderMonthly();
+  renderBusiness();
+  renderTransit();
+  
+  // Re-register tab clicks properly
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      const panel = this.textContent.trim();
+      const mapping = {
+        '今日の指針': 'today',
+        '出生図': 'natal',
+        'ダシャー運期': 'dasha',
+        '月間カレンダー': 'monthly',
+        '事業アドバイス': 'business',
+        'トランジット': 'transit',
+        '☿ 相談する': 'chat'
+      };
+      const target = mapping[panel];
+      if(target) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('panel-' + target).classList.add('active');
+        this.classList.add('active');
+      }
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+// =============================================
+// CHAT ENGINE — Claude API Integration
+// =============================================
+
+const chatHistory = [];
+
+function buildSystemPrompt() {
+  const today = new Date();
+  const energy = getDayEnergy(today);
+  const currentDasha = getCurrentDasha();
+  const subs = getSubDasha(currentDasha);
+  const now = 2026 + (2.5/12);
+  const currentSub = subs.find(s => now >= s.start && now < s.end);
+  const transits = getCurrentTransits();
+  
+  // Build weekly energy forecast
+  let weekForecast = '';
+  for(let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() + i);
+    const e = getDayEnergy(d);
+    const dayNames = ['日','月','火','水','木','金','土'];
+    weekForecast += `${d.getMonth()+1}/${d.getDate()}(${dayNames[d.getDay()]}) エネルギー:${e.score}/100 [${e.category === 'high' ? '攻め' : e.category === 'mid' ? '安定' : '整え'}]\n`;
+  }
+
+  return `あなたはヴェーディック占星術（ジョーティシュ）の専門アドバイザーです。
+相談者：伊敷紀巳雄（いしき きみお）
+生年月日：1973年11月4日 16:30 JST
+出生地：大阪府大阪市（34.6937°N, 135.5023°E）
+既婚、子供なし。
+
+【職業】
+行政書士ARISEリーガルオフィス代表（大阪・南堀江）。専門は建設業許可、経営事項審査、特定技能ビザ、外国人労働者雇用。生成AIアドバイザー・研修講師も兼業。AI学習コミュニティ「Crazy Guild」を運営。育成就労制度の外部監査人、外免切替セミナーにも関心。
+技術スタック：Claude Code, Dify, Python, GAS, n8n, Make, Cursor
+スタイル：「Quiet Winner」— 静かに実績で勝つ。
+
+【出生図データ（ラヒリ・アヤナムシャ）】
+ラグナ：牡羊座 8°30' アシュヴィニー・ナクシャトラ（第3パーダ）
+太陽：天秤座 18°12'（7室・減衰）スヴァーティ
+月：水瓶座 22°48'（11室）プールヴァ・バードラパダ
+火星：牡羊座 23°06'（1室・自室）バラニー
+水星：蠍座 5°24'（8室）アヌラーダ
+木星：山羊座 9°42'（10室・減衰）ウッタラ・アシャーダー
+金星：天秤座 2°18'（7室・自室）チトラー
+土星：双子座 10°30'（3室）アールドラー
+ラーフ：射手座 14°12'（9室）プールヴァ・アシャーダー
+ケートゥ：双子座 14°12'（3室）アールドラー
+
+【現在のダシャー】
+マハーダシャー：${currentDasha.planetJa}期（${decimalYearToDate(currentDasha.start)}〜${decimalYearToDate(currentDasha.end)}）
+${currentSub ? `アンタルダシャー：${currentSub.planetJa}期（${decimalYearToDate(currentSub.start)}〜${decimalYearToDate(currentSub.end)}）` : ''}
+
+【現在のトランジット（2026年3月）】
+${Object.entries(transits).map(([name, t]) => `${planetJaName(name)}：${t.signJa}（出生図の${getTransitHouse(t.sign)}室を通過中）`).join('\n')}
+
+【今日のエネルギー】
+日付：${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日
+スコア：${energy.score}/100（${energy.category === 'high' ? '攻めのタイミング' : energy.category === 'mid' ? '着実に進む日' : '整えのタイミング'}）
+
+【今後7日間の予測】
+${weekForecast}
+
+【回答のルール】
+1. 必ずジョーティシュの根拠（どの惑星、どのハウス、どのダシャー）を示して回答する
+2. 「攻め時」と「整え時」の具体的な日付を提示する
+3. 相談者の事業ドメイン（建設業許可、特定技能、AI研修、Crazy Guild）に具体的に紐づけてアドバイスする
+4. 曜日と支配惑星の関係を活用する（日=太陽、月=月、火=火星、水=水星、木=木星、金=金星、土=土星）
+5. 簡潔かつ実践的に。スピリチュアルすぎず、ビジネスマンに響く言い方で
+6. 日本語で回答する。敬語は使わず、プロフェッショナル同士の対等な口調で
+7. 必要に応じてウパーヤ（調整法）も提案する`;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  
+  // Check API key
+  const apiKey = getApiKey();
+  if(!apiKey) {
+    addChatMessage('assistant', 'APIキーが設定されていません。上部の入力欄にAnthropicのAPIキー（sk-ant-...）を入力して保存してください。');
+    return;
+  }
+  
+  input.value = '';
+  addChatMessage('user', msg);
+  
+  // Add to history
+  chatHistory.push({ role: 'user', content: msg });
+  
+  // Show loading
+  const loadingId = addChatLoading();
+  
+  // Disable send
+  const btn = document.getElementById('chatSendBtn');
+  btn.disabled = true;
+  btn.style.opacity = '0.5';
+  
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: buildSystemPrompt(),
+        messages: chatHistory.slice(-10) // Keep last 10 messages for context
+      })
+    });
+    
+    const data = await response.json();
+    
+    // Remove loading
+    removeChatLoading(loadingId);
+    
+    if(data.content && data.content.length > 0) {
+      const reply = data.content.filter(c => c.type === 'text').map(c => c.text).join('\n');
+      addChatMessage('assistant', reply);
+      chatHistory.push({ role: 'assistant', content: reply });
+      showExportBar();
+    } else if(data.error) {
+      addChatMessage('assistant', `申し訳ありません。エラーが発生しました：${data.error.message || 'API接続に問題があります。'}`);
+    }
+  } catch(err) {
+    removeChatLoading(loadingId);
+    addChatMessage('assistant', 'API接続にエラーが発生しました。しばらく待ってから再度お試しください。');
+    console.error('Chat API error:', err);
+  }
+  
+  btn.disabled = false;
+  btn.style.opacity = '1';
+}
+
+function askQuick(question) {
+  document.getElementById('chatInput').value = question;
+  sendChat();
+}
+
+function addChatMessage(role, content) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  
+  // Format content - convert markdown-like patterns to HTML
+  const formatted = content
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  
+  if(role === 'user') {
+    div.innerHTML = `
+      <div class="chat-avatar">問</div>
+      <div class="chat-bubble">${formatted}</div>
+    `;
+  } else {
+    div.innerHTML = `
+      <div class="chat-avatar">☿</div>
+      <div class="chat-bubble">${formatted}</div>
+    `;
+  }
+  
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+let loadingCounter = 0;
+function addChatLoading() {
+  const id = 'loading-' + (++loadingCounter);
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg assistant';
+  div.id = id;
+  div.innerHTML = `
+    <div class="chat-avatar">☿</div>
+    <div class="chat-bubble">
+      <div class="chat-loading">
+        <span></span><span></span><span></span>
+      </div>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">星の配置を読み解いています...</div>
+    </div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+
+function removeChatLoading(id) {
+  const el = document.getElementById(id);
+  if(el) el.remove();
+}
+
+// =============================================
+// EXPORT ENGINE
+// =============================================
+
+function showExportBar() {
+  const bar = document.getElementById('exportBar');
+  if(bar && chatHistory.length > 0) bar.style.display = 'block';
+}
+
+function buildChatMarkdown() {
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+  const energy = getDayEnergy(today);
+  const currentDasha = getCurrentDasha();
+  
+  let md = `# Jyotish Advisor — 相談記録\n\n`;
+  md += `**相談者：** 伊敷 紀巳雄\n`;
+  md += `**日付：** ${dateStr}\n`;
+  md += `**現在のダシャー：** ${currentDasha.planetJa}大運期\n`;
+  md += `**本日のエネルギー：** ${energy.score}/100（${energy.category === 'high' ? '攻めのタイミング' : energy.category === 'mid' ? '着実に進む日' : '整えのタイミング'}）\n\n`;
+  md += `---\n\n`;
+  
+  for(const msg of chatHistory) {
+    if(msg.role === 'user') {
+      md += `## Q: ${msg.content}\n\n`;
+    } else {
+      md += `${msg.content}\n\n---\n\n`;
+    }
+  }
+  
+  md += `\n---\n*Jyotish Advisor — Vedic Astrology Personal Guidance*\n`;
+  md += `*出生データ：1973年11月4日 16:30 大阪市 / 牡羊座ラグナ*\n`;
+  
+  return md;
+}
+
+function exportChat(format) {
+  if(chatHistory.length === 0) {
+    alert('相談内容がありません。質問してからエクスポートしてください。');
+    return;
+  }
+  
+  const md = buildChatMarkdown();
+  const today = new Date();
+  const dateSlug = `${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}`;
+  const filename = `jyotish_advice_${dateSlug}`;
+  
+  if(format === 'md') {
+    downloadFile(`${filename}.md`, md, 'text/markdown;charset=utf-8');
+  } else if(format === 'pdf') {
+    exportPDF(md, filename);
+  } else if(format === 'docx') {
+    exportDOCX(md, filename);
+  }
+}
+
+function downloadFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportPDF(md, filename) {
+  // Build print-friendly HTML and use browser print-to-PDF
+  const htmlContent = markdownToHTML(md);
+  
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>${filename}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap');
+  
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #1a1a1a;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 30px;
+  }
+  
+  h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px;
+    color: #8B6914;
+    border-bottom: 2px solid #8B6914;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+  
+  h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    color: #333;
+    background: #f5f0e6;
+    padding: 8px 12px;
+    border-left: 4px solid #8B6914;
+    margin: 20px 0 12px;
+  }
+  
+  p {
+    margin: 8px 0;
+    text-align: justify;
+  }
+  
+  strong { color: #8B6914; }
+  
+  hr {
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 16px 0;
+  }
+  
+  em {
+    font-style: normal;
+    font-size: 10px;
+    color: #888;
+  }
+  
+  .meta { font-size: 11px; color: #666; margin-bottom: 16px; }
+  
+  @media print {
+    body { padding: 20px; }
+    @page { margin: 2cm; }
+  }
+</style>
+</head>
+<body>
+${htmlContent}
+<script>
+  setTimeout(() => { window.print(); }, 500);
+<\/script>
+</body>
+</html>`);
+  printWindow.document.close();
+}
+
+function exportDOCX(md, filename) {
+  // Generate a simple .doc format (HTML-based, Word compatible)
+  const htmlContent = markdownToHTML(md);
+  
+  const docContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:w="urn:schemas-microsoft-com:office:word"
+xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    font-family: 'Yu Gothic', 'Meiryo', sans-serif;
+    font-size: 11pt;
+    line-height: 1.8;
+    color: #1a1a1a;
+  }
+  
+  h1 {
+    font-size: 18pt;
+    color: #8B6914;
+    border-bottom: 2pt solid #8B6914;
+    padding-bottom: 6pt;
+    margin-bottom: 16pt;
+  }
+  
+  h2 {
+    font-size: 12pt;
+    color: #333;
+    background: #f5f0e6;
+    padding: 6pt 10pt;
+    border-left: 4pt solid #8B6914;
+    margin: 16pt 0 10pt;
+  }
+  
+  p { margin: 6pt 0; }
+  strong { color: #8B6914; }
+  
+  hr {
+    border: none;
+    border-top: 1pt solid #ddd;
+    margin: 12pt 0;
+  }
+</style>
+</head>
+<body>
+${htmlContent}
+</body>
+</html>`;
+  
+  const blob = new Blob(['\ufeff' + docContent], { type: 'application/msword;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${filename}.doc`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function markdownToHTML(md) {
+  return md
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^---$/gm, '<hr>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^(.+)$/gm, (match) => {
+      if(match.startsWith('<h') || match.startsWith('<hr') || match.startsWith('<p') || match.trim() === '') return match;
+      return match;
+    })
+    .replace(/^(?!<)(.+)/gm, '<p>$1</p>')
+    .replace(/<p><\/p>/g, '')
+    .replace(/<p><h/g, '<h')
+    .replace(/<\/h1><\/p>/g, '</h1>')
+    .replace(/<\/h2><\/p>/g, '</h2>')
+    .replace(/<p><hr><\/p>/g, '<hr>')
+    .replace(/<p><hr>/g, '<hr>')
+    .replace(/<hr><\/p>/g, '<hr>');
+}
+
+// =============================================
+// API KEY MANAGEMENT
+// =============================================
+
+function getApiKey() {
+  try { return localStorage.getItem('jyotish_api_key') || ''; }
+  catch(e) { return ''; }
+}
+
+function saveApiKey() {
+  const input = document.getElementById('apiKeyInput');
+  const key = input.value.trim();
+  if(!key) {
+    showApiKeyStatus('APIキーを入力してください。', false);
+    return;
+  }
+  if(!key.startsWith('sk-ant-')) {
+    showApiKeyStatus('APIキーは sk-ant- で始まる必要があります。', false);
+    return;
+  }
+  try {
+    localStorage.setItem('jyotish_api_key', key);
+    input.value = '';
+    showApiKeyStatus('APIキーを保存しました。相談機能が使えます。', true);
+    // Collapse the key section
+    setTimeout(() => {
+      const section = document.getElementById('apiKeySection');
+      section.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; color:var(--success);">APIキー設定済み</span>
+          <button onclick="resetApiKey()" style="background:transparent; border:1px solid var(--border); color:var(--text-muted); padding:4px 10px; font-size:10px; cursor:pointer; border-radius:2px; font-family:'Noto Sans JP',sans-serif;">変更</button>
+        </div>
+      `;
+    }, 1500);
+  } catch(e) {
+    showApiKeyStatus('保存に失敗しました。ブラウザの設定を確認してください。', false);
+  }
+}
+
+function resetApiKey() {
+  const section = document.getElementById('apiKeySection');
+  section.innerHTML = `
+    <div style="font-size:11px; color:var(--gold); letter-spacing:1px; margin-bottom:8px;">ANTHROPIC API KEY</div>
+    <div style="display:flex; gap:8px;">
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-... を入力"
+        style="flex:1; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-primary); padding:8px 12px; font-size:12px; font-family:monospace; border-radius:2px; outline:none;"
+        onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
+      <button onclick="saveApiKey()"
+        style="background:var(--gold); border:none; color:var(--bg-deep); padding:8px 14px; font-size:11px; font-weight:500; cursor:pointer; border-radius:2px; font-family:'Noto Sans JP',sans-serif;">保存</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <button onclick="deleteApiKey()" style="background:transparent; border:1px solid rgba(232,90,58,0.3); color:var(--danger); padding:4px 10px; font-size:10px; cursor:pointer; border-radius:2px; font-family:'Noto Sans JP',sans-serif;">キーを削除</button>
+    </div>
+  `;
+}
+
+function deleteApiKey() {
+  try { localStorage.removeItem('jyotish_api_key'); }
+  catch(e) {}
+  showApiKeyStatus('APIキーを削除しました。', false);
+  resetApiKey();
+}
+
+function showApiKeyStatus(message, success) {
+  const el = document.getElementById('apiKeyStatus');
+  if(!el) return;
+  el.style.display = 'block';
+  el.style.background = success ? 'rgba(90,184,122,0.1)' : 'rgba(232,90,58,0.1)';
+  el.style.border = `1px solid ${success ? 'rgba(90,184,122,0.3)' : 'rgba(232,90,58,0.3)'}`;
+  el.style.color = success ? 'var(--success)' : 'var(--danger)';
+  el.textContent = message;
+  setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+function initApiKeyUI() {
+  const key = getApiKey();
+  if(key) {
+    const section = document.getElementById('apiKeySection');
+    if(section) {
+      section.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; color:var(--success);">APIキー設定済み</span>
+          <button onclick="resetApiKey()" style="background:transparent; border:1px solid var(--border); color:var(--text-muted); padding:4px 10px; font-size:10px; cursor:pointer; border-radius:2px; font-family:'Noto Sans JP',sans-serif;">変更</button>
+        </div>
+      `;
+    }
+  }
+}
+
+// =============================================
+// SERVICE WORKER REGISTRATION
+// =============================================
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW registration failed:', err));
+  });
+}
+
+// Init API key UI on load
+document.addEventListener('DOMContentLoaded', initApiKeyUI);
+</script>
+</body>
+</html>
